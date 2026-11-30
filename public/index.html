@@ -17,9 +17,6 @@
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="ID6 Store — в начало">ID6 Store</a>
-        <nav class="site-nav" aria-label="Основная навигация">
-          <a href="#plugins">Плагины</a>
-        </nav>
         <div class="header-actions">
           <a class="button button-outline" href="#installation">Установка</a>
           <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема" hidden>
@@ -59,6 +56,7 @@
             <button type="button" data-filter="gauges" aria-pressed="false">Приборы</button>
             <button type="button" data-filter="charts" aria-pressed="false">Графики</button>
             <button type="button" data-filter="kombi" aria-pressed="false">Приборная панель</button>
+            <button type="button" data-filter="hud" aria-pressed="false">HUD</button>
             <button type="button" data-filter="diagnostics" aria-pressed="false">Диагностика</button>
           </div>
           <p id="catalog-status" class="sr-only" role="status"></p>
@@ -105,9 +103,8 @@
           <div class="installation-contact">
             <div>
               <h3>Связаться со специалистом</h3>
-              <p class="contact-note" id="contact-note">Email пока тестовый</p>
             </div>
-            <address class="contacts" id="contacts" aria-label="Прямая связь" aria-describedby="contact-note">
+            <address class="contacts" id="contacts" aria-label="Прямая связь">
               <a class="contact-link" href="mailto:hello@id6-store.example">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 <span class="contact-kind">Email</span>
@@ -156,10 +153,9 @@
         <div id="plugin-gallery"></div>
         <section class="plugin-video" id="plugin-video" aria-labelledby="video-title" hidden>
           <h3 id="video-title"></h3>
-          <video id="video-player" controls playsinline preload="none" aria-labelledby="video-title" aria-describedby="video-caption"></video>
+          <video id="video-player" controls playsinline webkit-playsinline preload="metadata" aria-labelledby="video-title" aria-describedby="video-caption"></video>
           <div class="video-info">
             <p id="video-caption"></p>
-            <a class="text-link" id="video-file" target="_blank" rel="noopener">Открыть MP4</a>
           </div>
         </section>
         <div class="plugin-details">

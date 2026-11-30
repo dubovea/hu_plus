@@ -23,7 +23,7 @@ function element(tag, text, className) {
 function makeCard(plugin, index) {
   const card = element('article', '', 'plugin-card');
   const body = element('a', '', 'card-body');
-  const linkText = plugin.video ? 'Экраны и видео' : 'Подробнее';
+  const linkText = 'Подробнее';
   if (plugin.development) body.append(element('span', 'В разработке', 'development-status'));
   body.append(element('h3', plugin.name), element('p', plugin.summary), element('span', linkText, 'card-link'));
   body.href = `#plugin-${plugin.id}`;
@@ -63,7 +63,6 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
   const stage = element('div', '', 'carousel-stage');
   const viewport = element('div', '', 'carousel-viewport');
   const status = element('span', '', detail ? 'gallery-caption' : 'sr-only');
-  const original = element('a', 'Открыть кадр', 'text-link');
   const start = detail ? (cardShots.get(plugin.id) ?? 0) : 0;
   if (plugin.development) root.classList.add('development-preview');
   let selected = start;
@@ -145,10 +144,7 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
 
   if (detail) {
     const toolbar = element('div', '', 'gallery-toolbar');
-    original.target = '_blank';
-    original.rel = 'noopener';
     toolbar.append(status);
-    if (!plugin.development) toolbar.append(original);
     root.append(toolbar);
   } else if (multiple) {
     root.append(status);
@@ -160,10 +156,9 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
       slides[position].setAttribute('aria-hidden', String(position !== index));
       dots[position]?.setAttribute('aria-current', position === index ? 'true' : 'false');
     }
-    const [file, caption] = shots[index];
+    const [, caption] = shots[index];
     status.textContent = multiple ? `${caption} · ${index + 1} из ${shots.length}` : caption;
-    if (detail) original.href = `assets/${file}`;
-    else cardShots.set(plugin.id, index);
+    if (!detail) cardShots.set(plugin.id, index);
   }
 
   function move(index, instant = false) {
@@ -184,13 +179,15 @@ function updateVideo(recording) {
   if (!recording) return;
 
   const source = `assets/${recording.file}`;
-  if (video.getAttribute('src') !== source) video.src = source;
+  if (video.getAttribute('src') !== source) {
+    video.src = source;
+    video.load();
+  }
   video.width = recording.width ?? 1280;
   video.height = recording.height ?? 480;
   video.poster = `assets/${recording.poster}`;
   find('#video-title').textContent = recording.title;
   find('#video-caption').textContent = recording.caption;
-  find('#video-file').href = source;
 }
 
 function makeFeature(feature) {
