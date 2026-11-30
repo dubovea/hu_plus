@@ -64,7 +64,8 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
   const viewport = element('div', '', 'carousel-viewport');
   const status = element('span', '', detail ? 'gallery-caption' : 'sr-only');
   const start = detail ? (cardShots.get(plugin.id) ?? 0) : 0;
-  if (plugin.development) root.classList.add('development-preview');
+  const blurPreview = plugin.development && plugin.blurPreview !== false;
+  if (blurPreview) root.classList.add('development-preview');
   let selected = start;
 
   root.setAttribute('role', 'group');
@@ -87,7 +88,7 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
   });
   viewport.append(...slides);
   stage.append(viewport);
-  if (plugin.development) {
+  if (blurPreview) {
     stage.append(element('span', 'В разработке', 'development-overlay'));
   }
   root.append(stage);

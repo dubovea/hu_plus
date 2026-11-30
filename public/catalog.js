@@ -94,6 +94,7 @@ const catalog = [
     "platform": "supra",
     "category": "hud",
     "development": true,
+    "blurPreview": false,
     "summary": "Тахометр, выбранная передача и скорость в проекции на лобовое стекло. Функция находится в разработке.",
     "shots": [
       ["supra-hud-preview.png", "Предварительный вид тахометра, передачи и скорости на HUD · в разработке", 596, 335]
