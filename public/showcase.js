@@ -70,16 +70,9 @@
 
   const paintColors = { black: '#262629', darkgrey: '#55575a', silver: '#b8bdc3', white: '#f3f3f1', red: '#df303a', orange: '#ed781e', yellow: '#f5c536', mintgreen: '#a5d7b2', green: '#379b5c', darkgreen: '#23563f', lightblue: '#75bfe4', blue: '#3a6fb0', darkblue: '#233b64', darkpink: '#a53c75', purple: '#80549d' };
   const scaleColors = { orange: '#ff7900', crimson: '#cc0f37', blue: '#14a2f4', red: '#d71e28', yellow: '#ffd521', green: '#26d45a', teal: '#0ad4b6', violet: '#9d4af2', pink: '#fa5ea6', white: '#eef0f5' };
-  function configureLinks() {
-    const body = supraPreview.paints.find((item) => item.id === displayed.paint).label;
-    const gauges = supraPreview.scales.find((item) => item.id === displayed.scale).label.toLowerCase();
-    const text = `Здравствуйте! Хочу обсудить установку Supra+ для Toyota Supra. Цвет кузова: ${body.toLowerCase()}. Шкалы: ${gauges}.`;
-    const url = new URL('https://t.me/btrn_alx');
-    url.searchParams.set('text', text);
-    for (const link of document.querySelectorAll('[data-configuration-contact]')) link.href = url.href;
+  function configurePreview() {
     $('#paint-wrap').style.setProperty('--swatch', paintColors[displayed.paint]);
     $('#scale-wrap').style.setProperty('--swatch', scaleColors[displayed.scale]);
-    $('#mobile-configuration').textContent = `${body} · ${gauges} шкалы`;
     for (const preset of document.querySelectorAll('[data-preset]')) {
       preset.setAttribute('aria-pressed', String(preset.dataset.preset === `${displayed.paint}:${displayed.scale}`));
     }
@@ -160,7 +153,7 @@
       base.alt = `${label} Supra+. Кузов: ${paint.selectedOptions[0].textContent.toLowerCase()}, шкалы: ${scale.selectedOptions[0].textContent.toLowerCase()}. Демонстрационные показания.`;
       for (const button of document.querySelectorAll('[data-scene]')) button.setAttribute('aria-pressed', String(button.dataset.scene === next.scene));
       featureControls();
-      configureLinks();
+      configurePreview();
       if (!motion.matches) screen.animate([{ opacity: 0.7 }, { opacity: 1 }], { duration: 180 });
     } catch {
       if (request !== revision) return;
@@ -234,6 +227,6 @@
     document.querySelectorAll('[data-reveal], .plugin-card').forEach((item) => reveal.observe(item));
   }
   featureControls();
-  configureLinks();
+  configurePreview();
   renderPreview();
 })();
