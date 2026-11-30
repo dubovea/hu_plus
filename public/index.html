@@ -8,9 +8,14 @@
     <title>ID6 Store — плагины для Toyota Supra и BMW M</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <script defer src="catalog.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="style.css?v=20261130-live1">
+    <script defer src="catalog.js?v=20261130-live1"></script>
+    <script defer src="app.js?v=20261130-live1"></script>
+    <script defer src="assets/preview/palette.js?v=20261130-live1"></script>
+    <script defer src="assets/preview/runtime/geometry.js?v=20261130-live1"></script>
+    <script defer src="demo-model.js?v=20261130-live1"></script>
+    <script defer src="demo-renderer.js?v=20261130-live1"></script>
+    <script defer src="showcase.js?v=20261130-live1"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">К содержанию</a>
@@ -28,21 +33,66 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-photo" aria-hidden="true">
-          <img src="assets/supra-hero.jpg" width="1536" height="1024" alt="" fetchpriority="high">
-        </div>
-        <div class="shell hero-inner">
-          <h1 id="hero-title">Плагины для<br>iDrive 6.</h1>
-          <p>Телеметрия двигателя, показания шин и приборные сцены на экране iDrive.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#plugins">Смотреть каталог</a>
-            <a class="text-link" href="#plugin-supradash">Supra+ и видео</a>
+      <section class="hero showcase-hero" aria-labelledby="hero-title">
+        <div class="hero-photo" aria-hidden="true"><img src="assets/supra-hero.jpg" width="1536" height="1024" alt=""></div>
+        <div class="shell showcase-layout">
+          <div class="showcase-copy">
+            <p class="eyebrow">TOYOTA SUPRA · iDRIVE 6</p>
+            <h1 id="hero-title">Ваша Supra.<br>Больше данных.</h1>
+            <p class="hero-lead">Температуры, давление и момент переключения — в приборных сценах Supra+.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-play-demo>Посмотреть в работе <span class="button-duration">18 с</span></button>
+              <a class="text-link" href="#plugin-supradash">Подробнее о Supra+</a>
+            </div>
+            <a class="text-link hero-contact" href="https://t.me/btrn_alx" data-configuration-contact target="_blank" rel="noopener noreferrer">Обсудить установку ↗</a>
           </div>
+          <section class="showcase-console" id="preview" aria-labelledby="preview-title">
+            <div class="preview-heading"><h2 id="preview-title">Соберите свой Supra+</h2><span class="demo-badge">Демоданные</span></div>
+            <div class="preview-scenes" role="group" aria-label="Сцена превью">
+              <button type="button" data-scene="main" aria-pressed="true">01 · Приборы</button>
+              <button type="button" data-scene="second" aria-pressed="false">02 · Телеметрия</button>
+            </div>
+            <div class="head-unit-frame">
+              <div class="interactive-screen" id="interactive-screen" aria-busy="false">
+                <img id="preview-base" src="assets/preview/main-orange.webp" width="1280" height="480" alt="Первая приборная сцена Supra+ с демонстрационными показаниями">
+                <img id="preview-car" class="preview-car" src="assets/preview/car-black.webp" width="368" height="192" alt="">
+                <canvas id="preview-canvas" width="1280" height="480" role="img" aria-describedby="demo-readouts" aria-label="Живое демо Supra+ с синтетическими показаниями" hidden></canvas>
+                <div id="preview-regions" aria-hidden="true"></div>
+                <div id="preview-hotspots"></div>
+              </div>
+            </div>
+            <div class="demo-transport" role="group" aria-label="Управление демоданными">
+              <span id="demo-phase">Демо · прогрев ускорен</span>
+              <button class="icon-button" type="button" id="demo-toggle" aria-pressed="false" aria-label="Приостановить демо" title="Приостановить демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+              <button class="icon-button" type="button" id="demo-restart" aria-label="Начать демо заново" title="Начать демо заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+            </div>
+            <p class="sr-only" id="demo-readouts"></p>
+            <div class="feature-controls" id="preview-features" role="group" aria-label="Объяснение показаний"></div>
+            <div class="preview-explanation" id="preview-explanation" role="status" aria-live="polite" aria-atomic="true"><div class="explanation-current"><strong id="explanation-title"></strong><p id="explanation-text"></p></div></div>
+            <div class="color-controls">
+              <label for="paint-choice">Цвет кузова<span class="select-wrap" id="paint-wrap"><span class="select-swatch" aria-hidden="true"></span><select id="paint-choice" name="paint"></select><svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span></label>
+              <label for="scale-choice">Цвет шкал<span class="select-wrap" id="scale-wrap"><span class="select-swatch" aria-hidden="true"></span><select id="scale-choice" name="scales"></select><svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></span></label>
+            </div>
+            <div class="palette-presets" role="group" aria-label="Готовые сочетания">
+              <button type="button" data-preset="white:green">Белая + зелёные</button>
+              <button type="button" data-preset="red:white">Красная + белые</button>
+              <button type="button" data-preset="silver:blue">Серебро + голубые</button>
+            </div>
+            <p class="preview-note" id="preview-note">15 цветов кузова × 10 цветов шкал. Любое сочетание на ваш вкус.</p>
+            <p class="preview-error" id="preview-error" role="alert" hidden>Кадр не загрузился. Выберите цвет ещё раз.</p>
+          </section>
         </div>
       </section>
 
       <div class="content-backdrop">
+        <section class="shell owner-benefits" aria-labelledby="benefits-title">
+          <div class="section-intro"><p class="eyebrow">ЧТО ПОЛУЧИТ ВЛАДЕЛЕЦ</p><h2 id="benefits-title">Важное — перед глазами.</h2></div>
+          <div class="benefits-grid">
+            <article class="benefit-card" data-reveal><span class="benefit-number">01</span><h3>Состояние двигателя</h3><p>Температуры масла и охлаждающей жидкости, давление масла и наддува. Цвет двигателя помогает следить за прогревом.</p><button class="text-link" type="button" data-explain="main:warmup">Показать прогрев ↗</button></article>
+            <article class="benefit-card" data-reveal><span class="benefit-number">02</span><h3>Каждое колесо отдельно</h3><p>Давление и температура шин рядом с видом автомобиля сверху. Видно, к какому колесу относится показание.</p><button class="text-link" type="button" data-explain="second:tyres">Показать показания ↗</button></article>
+            <article class="benefit-card" data-reveal><span class="benefit-number">03</span><h3>Ваш момент переключения</h3><p>Сегменты Shift Light дополняют тахометр. Порог мигания и шаг включения настраиваются в меню OPTION.</p><button class="text-link" type="button" data-explain="main:shift">Показать Shift Light ↗</button></article>
+          </div>
+        </section>
         <section class="shell catalog" id="plugins" aria-labelledby="catalog-title">
           <div class="catalog-header">
             <h2 id="catalog-title" tabindex="-1">Каталог плагинов</h2>
@@ -65,6 +115,18 @@
           <noscript><p>Включите JavaScript, чтобы открыть карточки плагинов.</p></noscript>
         </section>
 
+        <section class="shell in-action" id="in-action" aria-labelledby="action-title">
+          <figure class="action-figure" data-reveal>
+            <img src="assets/supra-plus-kombi.png" width="2048" height="768" loading="lazy" alt="Предпросмотр Supra+ на приборной панели Toyota Supra A90">
+            <figcaption>Предпросмотр приборной панели · демонстрационные показания</figcaption>
+          </figure>
+          <div class="action-copy" data-reveal>
+            <p class="eyebrow">ПОСМОТРИТЕ ПЕРЕД УСТАНОВКОЙ</p>
+            <h2 id="action-title">Две сцены.<br>Один Supra+.</h2>
+            <p>В полной записи из эмулятора показаны переключение сцен, прогрев, пики за 30 секунд и настройки OPTION. Можно заранее посмотреть, как устроено приложение.</p>
+            <div class="action-links"><a class="button button-primary" href="#plugin-supradash" data-full-video>Смотреть полное видео</a><a class="text-link" href="#installation">Как проходит установка ↗</a></div>
+          </div>
+        </section>
         <section class="shell installation" id="installation" aria-labelledby="installation-title">
           <div class="installation-heading">
             <h2 id="installation-title" tabindex="-1">Удалённая установка</h2>
@@ -105,7 +167,7 @@
               <h3>Связаться со специалистом</h3>
             </div>
             <address class="contacts" id="contacts" aria-label="Прямая связь">
-              <a class="contact-link" href="mailto:hello@id6-store.example">
+              <a class="contact-link" href="mailto:hello@id6-store.example" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 <span class="contact-kind">Email</span>
                 <span class="contact-value">hello@id6-store.example</span>
@@ -132,6 +194,20 @@
       </div>
     </footer>
 
+    <aside class="mobile-contact" aria-label="Обсудить установку Supra+">
+      <div><strong>Ваш Supra+</strong><span id="mobile-configuration">Чёрный · оранжевые шкалы</span></div>
+      <a class="button button-primary" href="https://t.me/btrn_alx" data-configuration-contact target="_blank" rel="noopener noreferrer">В Telegram ↗</a>
+    </aside>
+    <dialog class="demo-dialog plugin-dialog" id="demo-dialog" aria-labelledby="demo-title">
+      <div class="dialog-header"><h2 id="demo-title">Supra+ в работе</h2><button class="icon-button" type="button" id="demo-close" aria-label="Закрыть демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="dialog-content">
+        <video id="quick-demo" controls playsinline webkit-playsinline preload="none" poster="assets/supra-plus-demo-poster.webp" width="1920" height="1080" aria-describedby="demo-description"></video>
+        <p class="demo-description" id="demo-description">18 секунд из записи эмулятора. Прогрев → Shift Light → вторая сцена. Демонстрационные показания; цвета в ролике показаны как пример.</p>
+        <p id="demo-play-error" role="status" hidden>Нажмите кнопку воспроизведения в плеере, чтобы запустить ролик.</p>
+        <a class="text-link" href="#plugin-supradash" id="demo-more">Подробнее и полное видео ↗</a>
+      </div>
+    </dialog>
+
     <template id="carousel-controls">
       <div class="carousel-arrows" role="group" aria-label="Листать кадры">
         <button class="icon-button" type="button" data-step="-1" aria-label="Предыдущий кадр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -149,6 +225,7 @@
       </div>
       <div class="dialog-content">
         <p class="development-status" id="plugin-development" hidden>В разработке</p>
+        <p class="development-status" id="plugin-refinement" hidden></p>
         <p class="dialog-summary" id="plugin-summary"></p>
         <div id="plugin-gallery"></div>
         <section class="plugin-video" id="plugin-video" aria-labelledby="video-title" hidden>

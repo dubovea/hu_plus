@@ -24,6 +24,7 @@ function makeCard(plugin, index) {
   const card = element('article', '', 'plugin-card');
   const body = element('a', '', 'card-body');
   const linkText = 'Подробнее';
+  if (plugin.refinement) body.append(element('span', plugin.refinement, 'development-status'));
   if (plugin.development) body.append(element('span', 'В разработке', 'development-status'));
   body.append(element('h3', plugin.name), element('p', plugin.summary), element('span', linkText, 'card-link'));
   body.href = `#plugin-${plugin.id}`;
@@ -217,6 +218,8 @@ function syncDialog() {
   find('#plugin-title').textContent = plugin.name;
   find('#plugin-summary').textContent = plugin.summary;
   find('#plugin-development').hidden = !plugin.development;
+  find('#plugin-refinement').hidden = !plugin.refinement;
+  find('#plugin-refinement').textContent = plugin.refinement || '';
   const features = element('ul');
   features.append(...plugin.features.map(makeFeature));
   find('#plugin-features').replaceChildren(features);
