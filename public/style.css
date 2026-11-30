@@ -385,3 +385,28 @@ h2 { font-size: clamp(2.32rem, 4.7vw, 4.15rem); font-weight: 800; }
 .preview-explanation { display: grid; }
 .preview-explanation > .explanation-current, .preview-explanation > .explanation-sizing { grid-area: 1 / 1; min-width: 0; }
 .explanation-sizing { visibility: hidden; pointer-events: none; }
+
+.footer-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; cursor: pointer; }
+.footer-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+.changelog-dialog { width: min(680px, 100% - 28px); overflow: hidden; }
+.changelog-dialog[open] { display: flex; flex-direction: column; }
+.changelog-dialog .dialog-header { position: static; flex: none; align-items: center; padding-block: 18px 14px; border-bottom: 1px solid var(--line); }
+.changelog-dialog .dialog-header h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.changelog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px clamp(16px, 3vw, 30px); scroll-padding-block: 20px; }
+.changelog-release + .changelog-release { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--line); }
+.changelog-release-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.changelog-release-heading h3 { margin: 0; color: var(--accent-ink); font-size: 1.35rem; letter-spacing: -.035em; line-height: 1.25; }
+.changelog-release-heading time { font-size: .85rem; color: var(--muted); }
+.changelog-release-title { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+.changelog-group { margin-top: 24px; }
+.changelog-group h4 { margin: 0 0 12px; font-size: .8rem; line-height: 1.4; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.changelog-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.changelog-group li { padding-left: 14px; border-left: 2px solid var(--accent); }
+.changelog-group h5 { margin: 0 0 4px; font-size: 1rem; line-height: 1.4; }
+.changelog-group p { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.changelog-version-note { margin-top: 24px; font-size: .8rem; color: var(--muted); }
+.changelog-footer { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px clamp(16px, 3vw, 30px) max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--dialog); }
+.changelog-preference { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .9rem; cursor: pointer; }
+.changelog-preference input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.changelog-storage-note { width: 100%; color: var(--muted); font-size: .8rem; }
+@media (max-width: 400px) { .changelog-footer { gap: 8px; } .changelog-footer .button { width: 100%; } }

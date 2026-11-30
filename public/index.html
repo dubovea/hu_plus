@@ -8,7 +8,7 @@
     <title>ID6 Store — плагины для Toyota Supra и BMW M</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261130-live1">
+    <link rel="stylesheet" href="style.css?v=20261130-changelog1">
     <script defer src="catalog.js?v=20261130-live1"></script>
     <script defer src="app.js?v=20261130-live1"></script>
     <script defer src="assets/preview/palette.js?v=20261130-live1"></script>
@@ -16,6 +16,8 @@
     <script defer src="demo-model.js?v=20261130-live1"></script>
     <script defer src="demo-renderer.js?v=20261130-live1"></script>
     <script defer src="showcase.js?v=20261130-live1"></script>
+    <script defer src="changelog-data.js?v=1.0.0"></script>
+    <script defer src="changelog.js?v=1.0.0"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">К содержанию</a>
@@ -189,10 +191,24 @@
         <nav aria-label="Навигация в подвале">
           <a href="#plugins">Плагины</a>
           <a href="#installation">Установка</a>
+          <button class="footer-link" type="button" data-open-changelog aria-haspopup="dialog" aria-controls="changelog-dialog">Что нового</button>
         </nav>
         <small>© ID6 Store</small>
       </div>
     </footer>
+
+    <dialog class="plugin-dialog changelog-dialog" id="changelog-dialog" aria-labelledby="changelog-title">
+      <div class="dialog-header">
+        <h2 id="changelog-title">Что нового</h2>
+        <button class="icon-button" type="button" id="changelog-close" aria-label="Закрыть историю обновлений" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="changelog-body" id="changelog-history" tabindex="0" aria-label="История версий"></div>
+      <div class="changelog-footer">
+        <label class="changelog-preference" for="changelog-dismiss"><input type="checkbox" id="changelog-dismiss"><span>Больше не показывать</span></label>
+        <button class="button button-primary" type="button" id="changelog-done">Понятно</button>
+        <p class="changelog-storage-note" id="changelog-storage-note" role="status" hidden>Браузер не сохранил настройку. После перезагрузки окно может появиться снова.</p>
+      </div>
+    </dialog>
 
     <aside class="mobile-contact" aria-label="Обсудить установку Supra+">
       <div><strong>Ваш Supra+</strong><span id="mobile-configuration">Чёрный · оранжевые шкалы</span></div>
