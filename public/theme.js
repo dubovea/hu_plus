@@ -11,7 +11,7 @@
   }
 
   function applyTheme() {
-    const theme = choice ?? (systemTheme.matches ? 'dark' : 'light');
+    const theme = choice ?? document.documentElement.dataset.defaultTheme ?? (systemTheme.matches ? 'dark' : 'light');
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#141416' : '#f8f5f0';
     const toggle = document.querySelector('#theme-toggle');

@@ -5,7 +5,6 @@
 .telemetry-product, .source-label { color: var(--accent-ink); font-size: .88rem; font-weight: 750; margin-bottom: 8px; }
 .telemetry-intro h1 { font-size: clamp(2.55rem, 6vw, 5rem); max-width: 20ch; }
 .telemetry-description { margin-top: 12px; max-width: 63ch; color: var(--muted); }
-.telemetry-actions, .timeline-actions, .channel-groups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .telemetry-panel, .sensor-chart { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: clamp(14px, 2.3vw, 24px); }
 .telemetry-panel h2, .telemetry-channels h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere; }
 #dashboard { display: grid; gap: 16px; }
@@ -15,15 +14,8 @@
 .run-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
 .run-stats dt { color: var(--muted); font-size: .81rem; }
 .run-stats dd { margin: 0; font-size: 1.24rem; font-variant-numeric: tabular-nums; font-weight: 750; }
-.telemetry-timeline #cursor { display: block; width: 100%; margin: 4px 0 0; height: 44px; cursor: pointer; accent-color: var(--accent-ink); }
-#cursor-clock, .timeline-labels, .sensor-reading { font-variant-numeric: tabular-nums; }
-#cursor-clock { color: var(--muted); }
-.timeline-labels { display: flex; gap: 8px; justify-content: space-between; color: var(--muted); font-size: .83rem; }
-#cursor-elapsed { color: var(--accent-ink); font-weight: 750; }
-.timeline-actions { margin-top: 12px; }
-.timeline-actions .button { padding-inline: 12px; }
 .telemetry-page select, .telemetry-page input[type="search"], .channel-groups button, .trip-events button { min-height: 44px; padding: 7px 12px; border-radius: 7px; color: var(--ink); background: var(--surface); border: 1px solid var(--control-line); font: inherit; }
-.channel-groups button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
 .telemetry-page button:disabled { opacity: .48; cursor: default; }
 .route-surface { margin-top: 14px; position: relative; min-height: 180px; background: var(--chrome); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .route-surface svg { width: 100%; height: clamp(180px, 31vw, 320px); display: block; cursor: crosshair; }
@@ -44,12 +36,12 @@
 .channel-search input { font-size: 1rem; width: min(250px, 100%); }
 .channel-groups { margin-top: 12px; }
 .chart-caption { color: var(--muted); font-size: .86rem; margin-top: 10px; }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.chart-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
 .sensor-chart { padding: 14px 12px 10px; }
 .sensor-chart figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 3px 4px; }
 .sensor-chart h3 { font-size: .98rem; letter-spacing: 0; line-height: 1.25; overflow-wrap: anywhere; }
 .sensor-reading { flex-shrink: 0; font-size: .92rem; color: var(--accent-ink); font-weight: 750; }
-.sensor-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sensor-chart > svg { display: block; width: 100%; }
 .chart-axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .chart-gridline { stroke: var(--line); stroke-width: .75; }
 .chart-series { fill: none; stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -65,13 +57,77 @@
 .snapshot dd { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 450px) { .run-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .channel-search { width: 100%; } }
 
-#graph-interval { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
-.timeline-actions > a { color: var(--accent-ink); margin-inline-start: auto; }
-@media (min-width: 1080px) {
-  #dashboard { grid-template-columns: minmax(0, 1fr) minmax(330px, .47fr); }
-  .telemetry-run, .telemetry-timeline { grid-column: 1 / -1; }
-  .telemetry-channels { grid-column: 1; grid-row: 3; margin-top: 0; }
-  .telemetry-route { grid-column: 2; grid-row: 3; align-self: start; }
-  .route-surface svg { height: 245px; }
-  #yandex-map { height: 315px; }
+.telemetry-page {
+  --graph-accent: #a64b18; --graph-blue: #186ca1; --graph-green: #176f45; --graph-purple: #7942a1;
+  --graph-pink: #a73465; --graph-cyan: #126d70; --graph-picked: #f3e5d6;
+}
+:root[data-theme="dark"] .telemetry-page {
+  --paper: #101011; --chrome: #141416; --surface: #1a1a1d; --line: #343438;
+  --graph-accent: #fa9b53; --graph-blue: #80c6f7; --graph-green: #83d7a1; --graph-purple: #d7aeff;
+  --graph-pink: #f4a0bd; --graph-cyan: #83d7d4; --graph-picked: #3e2a20;
+  background: var(--paper);
+}
+.telemetry-page .button-outline { background: transparent; }
+.telemetry-page .button-outline:hover { background: var(--control-hover); }
+.telemetry-page .site-header .shell { max-width: 1650px; }
+.telemetry-workspace { max-width: 1740px; margin-inline: auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+.telemetry-sidebar { align-self: stretch; min-width: 0; padding: 18px 12px; background: var(--chrome); border-inline-end: 1px solid var(--line); }
+.sidebar-label { margin: 0 10px 12px; color: var(--muted); font-size: .79rem; }
+.channel-groups { position: sticky; top: 12px; display: grid; gap: 4px; max-height: calc(100dvh - 26px); overflow: auto; padding: 4px; }
+.channel-groups button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; background: transparent; border-color: transparent; color: var(--muted); }
+.channel-groups button:hover, .chart-periods button:hover { background: var(--control-hover); }
+.channel-groups button[aria-pressed="true"], .chart-periods button[aria-pressed="true"] { color: var(--graph-accent); background: var(--graph-picked); border-color: transparent; font-weight: 750; }
+.channel-groups button[data-group="Маршрут"] { margin-top: 6px; border-top-color: var(--line); }
+.channel-groups small { font-size: .78rem; font-variant-numeric: tabular-nums; }
+.group-toggle { display: none; }
+.telemetry-main { min-width: 0; padding: clamp(18px, 2.8vw, 40px); }
+.telemetry-intro { margin-bottom: 16px; }
+.telemetry-intro h1 { font-size: clamp(1.95rem, 3.5vw, 3.2rem); }
+.telemetry-description { margin-top: 7px; }
+.telemetry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.telemetry-actions .button-primary { background: var(--graph-accent); color: var(--surface); }
+:root[data-theme="dark"] .telemetry-actions .button-primary { color: #221407; }
+.telemetry-run { padding-block: 14px; }
+.run-stats { gap: 8px; }
+.run-stats > div { background: var(--chrome); border-radius: 8px; padding: 8px 10px; }
+.telemetry-channels { margin: 0; }
+.chart-toolbar { display: flex; justify-content: flex-end; margin-top: 10px; }
+.chart-periods { display: flex; flex-wrap: wrap; gap: 5px; }
+.chart-periods button, .chart-series-toggle { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--muted); font: inherit; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 3px 4px; }
+.chart-series-toggle { display: inline-flex; gap: 7px; align-items: center; font-size: .85rem; text-align: left; color: var(--ink); }
+.chart-series-toggle[aria-pressed="false"] { color: var(--muted); opacity: .8; }
+.chart-series-toggle svg { width: 19px; height: 7px; flex: none; }
+.sensor-chart { padding: clamp(10px, 1.6vw, 21px); }
+.sensor-chart figcaption { flex-wrap: wrap; gap: 6px 12px; }
+.sensor-chart h3 { font-size: 1.1rem; }
+.sensor-reading { color: var(--series-color, var(--graph-accent)); font-variant-numeric: tabular-nums; }
+figcaption .sensor-reading { font-size: clamp(1rem, 1.8vw, 1.35rem); }
+.chart-series { stroke: var(--series-color, var(--graph-accent)); stroke-width: 1.8; }
+.chart-dot { fill: var(--series-color, var(--graph-accent)); }
+.series-0 { --series-color: var(--graph-accent); }
+.series-1 { --series-color: var(--graph-blue); }
+.series-2 { --series-color: var(--graph-green); }
+.series-3 { --series-color: var(--graph-purple); }
+.series-4 { --series-color: var(--graph-pink); }
+.series-5 { --series-color: var(--graph-cyan); }
+.chart-gridline { stroke-dasharray: 3 4; }
+.chart-point { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.chart-map { min-height: 44px; color: var(--graph-accent); }
+.telemetry-route { scroll-margin-block: 12px; }
+#yandex-map { height: clamp(280px, 46vw, 550px); }
+@media (max-width: 1000px) and (min-width: 760px) {
+  .telemetry-workspace { grid-template-columns: 175px minmax(0, 1fr); }
+}
+@media (max-width: 759px) {
+  .telemetry-workspace { display: block; }
+  .telemetry-sidebar { position: static; border-inline-end: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
+  .sidebar-label { display: none; }
+  .group-toggle { display: flex; width: 100%; justify-content: flex-start; }
+  .group-toggle span { color: var(--graph-accent); }
+  .channel-groups { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
+  .channel-groups:not(.is-open) { display: none; }
+  .channel-groups button[data-group="Маршрут"] { margin-top: 0; }
+  .chart-toolbar { justify-content: start; }
+  .run-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -1,4 +1,4 @@
-import { duration } from './data.mjs';
+import { clockText, duration, nearest } from './data.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
 export function svgNode(tag, attributes = {}, text = '') {
@@ -50,102 +50,193 @@ function seriesPath(rows, channel, x, y) {
   return parts.join('');
 }
 
-const plot = { l: 54, r: 432, t: 10, b: 126 };
-function domain(rows, channel) {
+const strokes = [[], [7, 4], [2, 4], [10, 4, 2, 4], [12, 4], [3, 5]];
+
+function axis(rows, channels) {
   let min = Infinity, max = -Infinity;
-  for (const row of rows) {
-    const n = row.values[channel.id];
-    if (n !== undefined) { min = Math.min(min, n); max = Math.max(max, n); }
+  for (const row of rows) for (const channel of channels) {
+    const value = row.values[channel.id];
+    if (value !== undefined) { min = Math.min(min, value); max = Math.max(max, value); }
   }
-  if (channel.id === 'fuel_cut') return [0, 1];
   if (!Number.isFinite(min)) return null;
-  if (min === max) { const extra = Math.max(0.1, Math.abs(min) * .03); return [min - extra, max + extra]; }
-  const pad = (max - min) * .06;
-  return [min - pad, max + pad];
+  if (channels.length === 1 && channels[0].id === 'fuel_cut') return { min: 0, max: 1, step: 1 };
+  const span = max - min || Math.max(.02, Math.abs(min) * .08);
+  const power = 10 ** Math.floor(Math.log10(span / 4));
+  if (!Number.isFinite(power) || power === 0) return null;
+  const step = ([1, 2, 2.5, 5, 10].find(n => n * power >= span / 4) ?? 10) * power;
+  let lower = Math.floor(min / step) * step, upper = Math.ceil(max / step) * step;
+  if (lower === upper) { lower -= step; upper += step; }
+  if (!Number.isFinite(upper - lower) || upper <= lower) return null;
+  return { min: lower, max: upper, step };
 }
 
-export function createChart(channel, onSelect) {
+function axisTime(rows, time) {
+  if (!rows.length) return duration(time);
+  const row = rows[nearest(rows, time)];
+  if (row.wall === null) return duration(time);
+  const label = clockText({ ...row, wall: row.wall + (time - row.t) * 1000 });
+  return /· (\d{2}:\d{2}:\d{2})/.exec(label)?.[1] ?? duration(time);
+}
+
+export function createChart(spec, hiddenSeries, { select, step, showMap }) {
   const figure = document.createElement('figure');
   figure.className = 'sensor-chart';
-  figure.dataset.channel = channel.id;
-  const label = document.createElement('figcaption');
+  figure.dataset.channel = spec.id;
+  const caption = document.createElement('figcaption');
   const title = document.createElement('h3');
-  title.textContent = `${channel.label}${channel.unit ? ` · ${channel.unit}` : ''}`;
-  title.title = channel.id;
-  const current = document.createElement('strong');
-  current.className = 'sensor-reading';
-  label.append(title, current);
-  const svg = svgNode('svg', { viewBox: '0 0 442 153', role: 'img', 'aria-label': title.textContent });
+  title.textContent = `${spec.label}${spec.unit ? ` · ${spec.unit}` : ''}`;
+  const legend = document.createElement('div');
+  legend.className = 'chart-legend';
+  const pointDetails = document.createElement('div');
+  pointDetails.className = 'chart-point';
+  const pointTime = document.createElement('span');
+  pointTime.className = 'chart-point-time';
+  const mapLink = document.createElement('button');
+  mapLink.type = 'button';
+  mapLink.className = 'button button-outline chart-map';
+  mapLink.textContent = 'Показать на карте';
+  mapLink.addEventListener('click', () => showMap(spec.id));
+  pointDetails.append(pointTime, mapLink);
+  pointDetails.hidden = true;
+  const svg = svgNode('svg', { role: 'group', tabindex: 0, 'aria-label': `${title.textContent}. Стрелки выбирают соседний отсчёт.` });
   const grid = svgNode('g');
   const marks = svgNode('g');
-  const line = svgNode('path', { class: 'chart-series' });
-  const cursor = svgNode('line', { class: 'chart-cursor', y1: plot.t, y2: plot.b });
-  const dot = svgNode('circle', { class: 'chart-dot', r: 4 });
-  const hit = svgNode('rect', { class: 'chart-hit', x: plot.l, y: plot.t, width: plot.r - plot.l, height: plot.b - plot.t });
-  svg.append(grid, marks, line, cursor, dot, hit);
-  figure.append(label, svg);
-  let visible = false, limits = null, x, y;
-  hit.addEventListener('pointerdown', event => {
-    const ctm = svg.getScreenCTM();
-    if (!ctm || !limits || !visible) return;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    const ratio = Math.max(0, Math.min(1, (point.matrixTransform(ctm.inverse()).x - plot.l) / (plot.r - plot.l)));
-    onSelect(limits[0] + ratio * (limits[1] - limits[0]));
-  });
-  return {
-    figure,
-    render(rows, range) {
-      limits = range;
-      x = t => plot.l + (t - range[0]) / (range[1] - range[0] || 1) * (plot.r - plot.l);
-      const limitsY = domain(rows, channel);
-      visible = limitsY !== null && rows.some(row => row.values[channel.id] !== undefined);
-      y = value => plot.b - (value - limitsY[0]) / (limitsY[1] - limitsY[0]) * (plot.b - plot.t);
-      const elements = [];
-      for (let i = 0; i <= 4; i++) {
-        const px = plot.l + (plot.r - plot.l) * i / 4;
-        elements.push(svgNode('line', { class: 'chart-gridline', x1: px, x2: px, y1: plot.t, y2: plot.b }));
-        if (range[1] - range[0] >= 4 || i === 0 || i === 4) elements.push(svgNode('text', { class: 'chart-axis', x: px, y: 145, 'text-anchor': i === 4 ? 'end' : i === 0 ? 'start' : 'middle' }, duration(range[0] + (range[1] - range[0]) * i / 4)));
-      }
-      if (visible) {
-        for (let i = 0; i <= 4; i++) {
-          if (channel.id === 'fuel_cut' && i % 4) continue;
-          const py = plot.t + (plot.b - plot.t) * i / 4;
-          elements.push(svgNode('line', { class: 'chart-gridline', x1: plot.l, x2: plot.r, y1: py, y2: py }));
-          elements.push(svgNode('text', { class: 'chart-axis', x: plot.l - 5, y: py + 4, 'text-anchor': 'end' }, numericText(limitsY[1] - (limitsY[1] - limitsY[0]) * i / 4)));
+  const cursor = svgNode('line', { class: 'chart-cursor' });
+  const hit = svgNode('rect', { class: 'chart-hit' });
+  caption.append(title);
+  const items = spec.channels.map((channel, i) => {
+    const key = `${spec.id}:${channel.id}`;
+    const line = svgNode('path', { class: `chart-series series-${i}`, 'data-series': channel.id });
+    const dot = svgNode('circle', { class: `chart-dot series-${i}`, r: 4 });
+    if (strokes[i].length) line.setAttribute('stroke-dasharray', strokes[i].join(' '));
+    const current = document.createElement('strong');
+    current.className = 'sensor-reading';
+    if (spec.channels.length === 1) caption.append(current);
+    else {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `chart-series-toggle series-${i}`;
+      button.dataset.seriesToggle = channel.id;
+      button.setAttribute('aria-pressed', String(!hiddenSeries.has(key)));
+      const sample = svgNode('svg', { 'aria-hidden': 'true', viewBox: '0 0 24 6' });
+      sample.append(svgNode('path', { class: 'chart-series', d: 'M1 3H23', 'stroke-dasharray': strokes[i].join(' ') }));
+      const name = document.createElement('span');
+      name.textContent = channel.label;
+      button.append(sample, name, current);
+      legend.append(button);
+      button.addEventListener('click', () => {
+        if (hiddenSeries.delete(key)) button.setAttribute('aria-pressed', 'true');
+        else if (items.some(item => item.key !== key && !hiddenSeries.has(item.key))) {
+          hiddenSeries.add(key);
+          button.setAttribute('aria-pressed', 'false');
         }
-      } else elements.push(svgNode('text', { class: 'chart-axis', x: 243, y: 74, 'text-anchor': 'middle' }, 'Нет показаний на этом интервале'));
-      grid.replaceChildren(...elements);
-      const blocks = [];
-      if (channel.id === 'afr') {
-        let start = null;
-        rows.forEach((row, i) => {
-          if (row.values.fuel_cut === 1) {
-            start ??= row.t;
-            if (i !== rows.length - 1) return;
-          }
-          if (start === null) return;
-          blocks.push(svgNode('rect', { class: 'chart-cut', x: x(start), y: plot.t, width: Math.max(1, x(row.t) - x(start)), height: plot.b - plot.t }));
-          start = null;
-        });
-      }
-      marks.replaceChildren(...blocks);
-      line.setAttribute('d', visible ? seriesPath(rows, channel, x, y) : '');
-    },
-    update(row) {
+        draw();
+      });
+    }
+    return { channel, key, line, dot, current };
+  });
+  svg.append(grid, marks, ...items.map(item => item.line), cursor, ...items.map(item => item.dot), hit);
+  figure.append(caption);
+  if (legend.children.length) figure.append(legend);
+  figure.append(svg, pointDetails);
+  let limits, records, currentRow, selected = false, dimensions, x, y;
+
+  function update(row, active) {
+    currentRow = row;
+    selected = active;
+    pointDetails.hidden = !active;
+    if (active) {
+      pointTime.textContent = row.wall === null ? `От начала · ${duration(row.t)}` : clockText(row);
+      mapLink.hidden = !row.geo;
+      if (!row.geo) pointTime.textContent += ' · нет координат GPS';
+    }
+    for (const { channel, dot, current } of items) {
       current.textContent = reading(channel, row);
-      const canShow = limits && row.t >= limits[0] && row.t <= limits[1];
-      cursor.style.display = canShow ? '' : 'none';
       dot.style.display = 'none';
-      if (!canShow) return;
-      const cx = x(row.t);
-      cursor.setAttribute('x1', cx);
-      cursor.setAttribute('x2', cx);
-      if (!visible || row.values[channel.id] === undefined) return;
+    }
+    const canShow = limits && x && row.t >= limits[0] && row.t <= limits[1];
+    cursor.style.display = canShow ? '' : 'none';
+    if (!canShow) return;
+    const cx = x(row.t);
+    cursor.setAttribute('x1', cx);
+    cursor.setAttribute('x2', cx);
+    for (const { channel, key, dot } of items) {
+      if (!y || hiddenSeries.has(key) || row.values[channel.id] === undefined) continue;
       dot.setAttribute('cx', cx);
       dot.setAttribute('cy', y(row.values[channel.id]));
       dot.style.display = '';
-    },
-  };
+    }
+  }
+
+  function draw() {
+    if (!records || !limits) return;
+    const width = Math.max(240, Math.round(svg.clientWidth || figure.clientWidth || 440));
+    const height = width < 500 ? 182 : 240;
+    const plot = { l: width < 500 ? 53 : 65, r: width - 12, t: 12, b: height - 31 };
+    dimensions = plot;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.height = `${height}px`;
+    for (const [name, value] of Object.entries({ x: plot.l, y: plot.t, width: plot.r - plot.l, height: plot.b - plot.t })) hit.setAttribute(name, value);
+    cursor.setAttribute('y1', plot.t);
+    cursor.setAttribute('y2', plot.b);
+    x = time => plot.l + (time - limits[0]) / (limits[1] - limits[0] || 1) * (plot.r - plot.l);
+    const visible = items.filter(item => !hiddenSeries.has(item.key));
+    const scale = axis(records, visible.map(item => item.channel));
+    y = scale ? value => plot.b - Math.max(0, Math.min(1, (value - scale.min) / (scale.max - scale.min))) * (plot.b - plot.t) : null;
+    const elements = [];
+    const ticks = width < 500 ? 3 : 6;
+    for (let i = 0; i <= ticks; i++) {
+      const time = limits[0] + (limits[1] - limits[0]) * i / ticks;
+      const px = x(time);
+      if (limits[0] === limits[1] && i) break;
+      elements.push(svgNode('line', { class: 'chart-gridline', x1: px, x2: px, y1: plot.t, y2: plot.b }));
+      if (limits[1] - limits[0] >= ticks || i === 0 || i === ticks) elements.push(svgNode('text', { class: 'chart-axis', x: px, y: height - 9, 'text-anchor': i === ticks ? 'end' : i === 0 ? 'start' : 'middle' }, axisTime(records, time)));
+    }
+    if (scale) for (let i = 0; i <= Math.round((scale.max - scale.min) / scale.step); i++) {
+      const value = scale.min + scale.step * i;
+      const py = y(value);
+      elements.push(svgNode('line', { class: 'chart-gridline', x1: plot.l, x2: plot.r, y1: py, y2: py }));
+      elements.push(svgNode('text', { class: 'chart-axis', x: plot.l - 6, y: py + 4, 'text-anchor': 'end' }, numericText(Math.abs(value) < 1e-10 ? 0 : value)));
+    }
+    else elements.push(svgNode('text', { class: 'chart-axis', x: width / 2, y: height / 2, 'text-anchor': 'middle' }, 'Нет показаний на этом интервале'));
+    grid.replaceChildren(...elements);
+    const blocks = [];
+    if (spec.id === 'afr') {
+      let start = null;
+      records.forEach((row, i) => {
+        if (row.values.fuel_cut === 1) { start ??= row.t; if (i !== records.length - 1) return; }
+        if (start === null) return;
+        blocks.push(svgNode('rect', { class: 'chart-cut', x: x(start), y: plot.t, width: Math.max(1, x(row.t) - x(start)), height: plot.b - plot.t }));
+        start = null;
+      });
+    }
+    marks.replaceChildren(...blocks);
+    for (const { line, key, channel } of items) line.setAttribute('d', y && !hiddenSeries.has(key) ? seriesPath(records, channel, x, y) : '');
+    if (currentRow) update(currentRow, selected);
+  }
+
+  hit.addEventListener('click', event => {
+    const ctm = svg.getScreenCTM();
+    if (!ctm || !limits) return;
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const ratio = Math.max(0, Math.min(1, (point.matrixTransform(ctm.inverse()).x - dimensions.l) / (dimensions.r - dimensions.l)));
+    svg.focus({ preventScroll: true });
+    select(limits[0] + ratio * (limits[1] - limits[0]), spec.id);
+  });
+  svg.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0, spec.id);
+  });
+  let measured = 0;
+  const observer = new ResizeObserver(() => {
+    const width = svg.clientWidth;
+    if (width === measured || width === 0) return;
+    measured = width;
+    draw();
+  });
+  observer.observe(svg);
+  return { figure, render(rows, range) { records = rows; limits = range; draw(); }, update, destroy() { observer.disconnect(); } };
 }
