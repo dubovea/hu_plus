@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5f0">
+  <meta name="description" content="Просмотр журналов Utilities+: графики датчиков, время и маршрут поездки.">
+  <title>Графики поездки — HU+ store</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css?v=20261130-contact1">
+  <link rel="stylesheet" href="telemetry.css">
+  <script type="module" src="dashboard.mjs"></script>
+</head>
+<body class="telemetry-page">
+  <a class="skip" href="#telemetry-main">К содержанию</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../">HU+ store</a>
+      <div class="header-actions">
+        <a class="button button-outline" href="../">На главную</a>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема" hidden>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/></svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="shell telemetry-main" id="telemetry-main">
+    <div class="telemetry-intro">
+      <div><p class="telemetry-product">Utilities+</p><h1>Графики поездки</h1><p class="telemetry-description">Откройте CSV из Utilities+ и сопоставьте показания датчиков с временем и маршрутом. Файл обрабатывается в браузере.</p></div>
+      <div class="telemetry-actions">
+        <button class="button button-primary" type="button" id="open-csv">Открыть CSV</button>
+        <input type="file" id="log-file" accept=".csv,text/csv,text/plain" hidden>
+        <button class="button button-outline" type="button" id="open-demo">Демо-поездка</button>
+      </div>
+    </div>
+    <p id="load-status" class="telemetry-message" role="status">Загрузка демонстрационной поездки…</p>
+    <p id="load-error" class="telemetry-error" role="alert" hidden></p>
+    <div id="dashboard" hidden>
+      <section class="telemetry-run telemetry-panel" aria-labelledby="run-name">
+        <div class="run-heading">
+          <div><p class="source-label" id="source-label"></p><h2 id="run-name"></h2><p id="run-date"></p></div>
+          <a class="button button-outline" id="download-demo" href="demo.csv" download="surgut-trip-60min-demo.csv">Скачать демо CSV</a>
+        </div>
+        <dl class="run-stats" id="run-stats"></dl>
+      </section>
+      <section class="telemetry-timeline telemetry-panel" aria-labelledby="timeline-title">
+        <div class="panel-title"><h2 id="timeline-title">Время поездки</h2><output id="cursor-clock" for="cursor"></output></div>
+        <label class="sr-only" for="cursor">Выбранный отсчёт</label>
+        <input type="range" id="cursor" min="0" max="0" value="0">
+        <div class="timeline-labels"><span id="range-start"></span><span id="cursor-elapsed"></span><span id="range-end"></span></div>
+        <div class="timeline-actions"><label for="zoom">Интервал графиков</label><select id="zoom"><option value="0">Вся запись</option><option value="300">5 минут</option><option value="60">1 минута</option><option value="15">15 секунд</option></select><button class="button button-outline" type="button" id="zoom-back" aria-label="Предыдущий интервал">←</button><button class="button button-outline" type="button" id="zoom-next" aria-label="Следующий интервал">→</button><output id="graph-interval" for="zoom"></output><a class="text-link" href="#channels-title">К графикам</a></div>
+      </section>
+      <section class="telemetry-panel telemetry-route" aria-labelledby="route-title">
+        <div class="panel-title"><div><h2 id="route-title">Маршрут</h2><p id="route-coordinates"></p></div><button class="button button-outline" id="online-map" type="button">Яндекс Карты</button></div>
+        <p id="map-status" class="telemetry-message" role="status" hidden></p>
+        <div class="route-surface" id="route-surface">
+          <svg id="route-preview" viewBox="0 0 800 280" role="img" aria-label="Схема маршрута. Точку можно выбрать на шкале времени."></svg>
+          <div id="yandex-map" aria-label="Яндекс Карта маршрута" hidden></div>
+          <p id="no-geo" hidden>В записи нет координат GPS.</p>
+        </div>
+        <p id="demo-attribution" class="chart-caption">Геометрия демо-маршрута — <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Телеметрия синтетическая.</p>
+        <ul class="trip-events" id="trip-events" aria-label="События поездки"></ul>
+      </section>
+      <section class="telemetry-channels" aria-labelledby="channels-title">
+        <div class="panel-title"><h2 id="channels-title">Датчики</h2><label class="channel-search">Поиск <input type="search" id="channel-search" placeholder="Название или колонка CSV"></label></div>
+        <div class="channel-groups" id="channel-groups" role="group" aria-label="Группы датчиков"></div>
+        <p class="chart-caption" id="afr-help">Т/В смесь скрывается при активной отсечке впрыска. Пустые показания видны как разрывы. Сырая лямбда остаётся отдельным каналом.</p>
+        <div class="chart-grid" id="charts"></div>
+        <p class="telemetry-message" id="no-channels" hidden>По вашему запросу датчики не найдены.</p>
+        <details class="telemetry-panel snapshot">
+          <summary>Все значения выбранного отсчёта</summary>
+          <dl id="snapshot-values"></dl>
+        </details>
+      </section>
+    </div>
+    <noscript>Для чтения CSV и построения графиков включите JavaScript.</noscript>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="../">HU+ store</a><a class="text-link" href="../">На главную</a></div></footer>
+</body>
+</html>
