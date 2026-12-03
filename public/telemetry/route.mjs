@@ -132,15 +132,15 @@ async function withTimeout(promise) {
 export async function makeYandexMap(host, points, onSelect) {
   const api = await loadYandex();
   const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapFeature, YMapMarker, YMapListener } = api;
-  const centre = points[0].geo.map((value, index) => index ? Math.max(-85, Math.min(85, value)) : value);
   const usable = points.filter(({ geo }) => Math.abs(geo[1]) <= 85);
   if (!usable.length) throw new Error('Координаты маршрута вне области карты.');
+  const centre = usable[0].geo;
   const [[west, south], [east, north]] = bounds(usable.map(point => point.geo));
-  const location = east - west > .0001 && east - west < 180 && north - south > .0001 ? { bounds: [[west, south], [east, north]] } : { center: centre, zoom: 13 };
+  const location = east - west > .0001 && east - west < 180 && north - south > .0001 ? { bounds: [[west, north], [east, south]] } : { center: centre, zoom: 13 };
   host.hidden = false;
   let map;
   try {
-    map = new YMap(host, { location, behaviors: ['drag', 'pinchZoom', 'dblClick'] }, [new YMapDefaultSchemeLayer({}), new YMapDefaultFeaturesLayer({})]);
+    map = new YMap(host, { location, margin: [20, 20, 20, 20], behaviors: ['drag', 'pinchZoom', 'dblClick'], showScaleInCopyrights: true }, [new YMapDefaultSchemeLayer({}), new YMapDefaultFeaturesLayer({})]);
     const pick = (object, event) => {
       if (!event?.coordinates) return;
       const [x, y] = event.coordinates;
