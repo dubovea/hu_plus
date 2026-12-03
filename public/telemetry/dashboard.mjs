@@ -1,6 +1,6 @@
 import { clockText, duration, groups, nearest, overview, parseTelemetry } from './data.mjs';
 import { createChart, numericText, reading } from './chart.mjs';
-import { distanceKm, makeYandexMap, RoutePreview, routePoints } from './route.mjs';
+import { distanceKm, makeYandexMap, RoutePreview, routePoints } from './route.mjs?v=20261204-map2';
 
 const $ = id => document.getElementById(id);
 const dashboard = $('dashboard'), slider = $('cursor'), zoom = $('zoom');

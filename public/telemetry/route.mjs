@@ -102,9 +102,9 @@ async function loadYandex() {
     if (!response.ok) throw new Error('Включите ключ Яндекс Карт для этой публикации.');
     const { apiKey } = await response.json();
     if (!apiKey) throw new Error('Ключ Яндекс Карт не настроен.');
-    if (!window.ymaps3) {
+    if (!window.ymaps) {
       const script = document.createElement('script');
-      const url = new URL('https://api-maps.yandex.ru/v3/');
+      const url = new URL('https://api-maps.yandex.ru/2.1/');
       url.searchParams.set('apikey', apiKey);
       url.searchParams.set('lang', 'ru_RU');
       script.src = url;
@@ -116,9 +116,9 @@ async function loadYandex() {
         }));
       } catch (error) { script.remove(); throw error; }
     }
-    if (!window.ymaps3) throw new Error('Яндекс Карты не приняли ключ.');
-    await withTimeout(window.ymaps3.ready);
-    return window.ymaps3;
+    if (!window.ymaps) throw new Error('Яндекс Карты не приняли ключ.');
+    await withTimeout(window.ymaps.ready());
+    return window.ymaps;
   })().catch(error => { apiPromise = null; throw error; });
   return apiPromise;
 }
@@ -131,38 +131,49 @@ async function withTimeout(promise) {
 
 export async function makeYandexMap(host, points, onSelect) {
   const api = await loadYandex();
-  const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapFeature, YMapMarker, YMapListener } = api;
   const usable = points.filter(({ geo }) => Math.abs(geo[1]) <= 85);
   if (!usable.length) throw new Error('Координаты маршрута вне области карты.');
-  const centre = usable[0].geo;
+  const mapPoint = ([lng, lat]) => [lat, lng];
+  const centre = mapPoint(usable[0].geo);
   const [[west, south], [east, north]] = bounds(usable.map(point => point.geo));
-  const location = east - west > .0001 && east - west < 180 && north - south > .0001 ? { bounds: [[west, north], [east, south]] } : { center: centre, zoom: 13 };
   host.hidden = false;
   let map;
   try {
-    map = new YMap(host, { location, margin: [20, 20, 20, 20], behaviors: ['drag', 'pinchZoom', 'dblClick'], showScaleInCopyrights: true }, [new YMapDefaultSchemeLayer({}), new YMapDefaultFeaturesLayer({})]);
-    const pick = (object, event) => {
-      if (!event?.coordinates) return;
-      const [x, y] = event.coordinates;
+    map = new api.Map(host, { center: centre, zoom: 13, controls: ['zoomControl'] });
+    map.behaviors.disable('scrollZoom');
+    const pick = (event) => {
+      const coords = event.get('coords');
+      if (!coords) return;
+      const [y, x] = coords;
       let best, distance = Infinity;
-      for (const p of usable) {
-        const d = (wrap(p.geo[0] - x) * Math.cos(y * Math.PI / 180)) ** 2 + (p.geo[1] - y) ** 2;
-        if (d < distance) { distance = d; best = p; }
+      for (const point of usable) {
+        const d = (wrap(point.geo[0] - x) * Math.cos(y * Math.PI / 180)) ** 2 + (point.geo[1] - y) ** 2;
+        if (d < distance) { distance = d; best = point; }
       }
       onSelect(best.index);
     };
-    map.addChild(new YMapListener({ layer: 'any', onClick: pick }));
+    map.events.add('click', pick);
     for (const segment of routeSegments(usable)) {
       if (segment.length < 2) continue;
-      map.addChild(new YMapFeature({ geometry: { type: 'LineString', coordinates: segment.map(p => p.geo) }, style: { stroke: [{ color: '#b13019', width: 4 }] } }));
+      const line = new api.Polyline(segment.map(point => mapPoint(point.geo)), {}, { strokeColor: '#b13019', strokeWidth: 4, strokeOpacity: .88 });
+      line.events.add('click', pick);
+      map.geoObjects.add(line);
     }
-    const pin = document.createElement('div'); pin.className = 'map-pin';
-    const marker = new YMapMarker({ coordinates: centre }, pin);
-    map.addChild(marker);
+    for (const point of usable.filter(item => item.event === 'refuel')) {
+      const refuel = new api.Placemark(mapPoint(point.geo), { hintContent: 'Заправка' }, { preset: 'islands#blueCircleDotIcon' });
+      refuel.events.add('click', event => { event.stopPropagation(); onSelect(point.index); });
+      map.geoObjects.add(refuel);
+    }
+    const marker = new api.Placemark(centre, {}, { preset: 'islands#redCircleDotIcon', interactivityModel: 'default#transparent' });
+    map.geoObjects.add(marker);
+    if (east - west < 180 && (east - west > .0001 || north - south > .0001)) {
+      await withTimeout(map.setBounds([[south, west], [north, east]], { zoomMargin: 24, checkZoomRange: false }));
+    }
     return {
       update(row) {
-        pin.hidden = !row.geo || Math.abs(row.geo[1]) > 85;
-        if (!pin.hidden) marker.update({ coordinates: row.geo });
+        const present = Boolean(row.geo && Math.abs(row.geo[1]) <= 85);
+        marker.options.set('visible', present);
+        if (present) marker.geometry.setCoordinates(mapPoint(row.geo));
       },
       destroy() { map.destroy(); host.hidden = true; },
     };
