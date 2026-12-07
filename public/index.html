@@ -8,15 +8,15 @@
     <title>HU+ store — плагины для Toyota Supra и BMW M</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261207-menu1">
-    <script defer src="catalog.js?v=20261207-menu1"></script>
+    <link rel="stylesheet" href="style.css?v=20261207-menu4">
+    <script defer src="catalog.js?v=20261207-menu2"></script>
     <script defer src="app.js?v=20261207-supra1"></script>
     <script defer src="assets/preview/palette.js?v=20261130-live1"></script>
     <script defer src="assets/preview/runtime/geometry.js?v=20261130-live1"></script>
     <script defer src="demo-model.js?v=20261130-live1"></script>
     <script defer src="demo-renderer.js?v=20261130-live1"></script>
     <script defer src="showcase.js?v=20261207-supra1"></script>
-    <script defer src="preview-menu.js?v=20261207-menu1"></script>
+    <script defer src="preview-menu.js?v=20261207-menu4"></script>
     <script defer src="changelog-data.js?v=1.0.0-r3"></script>
     <script defer src="changelog.js?v=1.0.0"></script>
   </head>
@@ -50,7 +50,6 @@
             <div class="preview-scenes" role="group" aria-label="Сцена превью">
               <button type="button" data-scene="main" aria-pressed="true">01 · Приборы</button>
               <button type="button" data-scene="second" aria-pressed="false">02 · Телеметрия</button>
-              <button type="button" id="preview-menu-toggle" aria-controls="preview-menu-panel" aria-expanded="false" hidden>Menu</button>
             </div>
             <div class="head-unit-frame">
               <div class="interactive-screen" id="interactive-screen" aria-busy="false">
@@ -65,19 +64,22 @@
                 </div>
               </div>
             </div>
-            <section id="preview-menu-panel" aria-labelledby="preview-menu-title" hidden>
-              <div class="preview-menu-header">
-                <button class="preview-menu-button" id="preview-menu-back" type="button">Назад</button>
-                <h3 id="preview-menu-title" tabindex="-1"></h3>
-              </div>
-              <div id="preview-menu-actions"></div>
-              <p id="preview-menu-status" role="status" hidden></p>
-            </section>
-            <div class="demo-transport" role="group" aria-label="Управление демоданными">
+            <div class="demo-transport" role="group" aria-label="Управление макетом Supra+">
               <span id="demo-phase">Демо · прогрев ускорен</span>
               <button class="icon-button" type="button" id="demo-toggle" aria-pressed="false" aria-label="Приостановить демо" title="Приостановить демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
               <button class="icon-button" type="button" id="demo-restart" aria-label="Начать демо заново" title="Начать демо заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+              <button class="icon-button" type="button" id="preview-menu-toggle" aria-controls="preview-menu-panel" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</button>
             </div>
+            <section id="preview-menu-panel" aria-labelledby="preview-menu-title" aria-describedby="preview-menu-help" hidden>
+              <div class="preview-menu-header">
+                <button class="icon-button" id="preview-menu-back" type="button" aria-label="Назад" title="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+                <h3 id="preview-menu-title" tabindex="-1"></h3>
+                <button class="icon-button" id="preview-menu-close" type="button" aria-label="Закрыть меню" title="Закрыть меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+              </div>
+              <p id="preview-menu-help">Нажмите на шайбу на экране, чтобы вернуться назад.</p>
+              <div id="preview-menu-actions"></div>
+              <p id="preview-menu-status" role="status"></p>
+            </section>
             <p class="sr-only" id="demo-readouts"></p>
             <div class="feature-controls" id="preview-features" role="group" aria-label="Объяснение показаний"></div>
             <div class="preview-explanation" id="preview-explanation" role="status" aria-live="polite" aria-atomic="true"><div class="explanation-current"><strong id="explanation-title"></strong><p id="explanation-text"></p></div></div>
@@ -129,7 +131,7 @@
 
         <section class="shell in-action" id="in-action" aria-labelledby="action-title">
           <figure class="action-figure" data-reveal>
-            <img src="assets/supra-lvgl/kombi-qemu.svg" width="1280" height="480" loading="lazy" alt="Полный экран приборной панели Supra с двумя шкалами Supra+">
+            <img src="assets/supra-lvgl/kombi-qemu.svg?v=2" width="1280" height="480" loading="lazy" alt="Приборная панель Supra с восстановленными штатными шкалами и показаниями Supra+">
           </figure>
           <div class="action-copy" data-reveal>
             <p class="eyebrow">ПОСМОТРИТЕ ПЕРЕД УСТАНОВКОЙ</p>

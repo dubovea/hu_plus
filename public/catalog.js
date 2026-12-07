@@ -40,7 +40,7 @@ const catalog = [
       ["supra-lvgl/06-tire-pressure.png", "Давление в шинах · нижний и верхний пороги"],
       ["supra-lvgl/07-shift-light.png", "Shift Light · порог мигания и шаг сегментов"],
       ["supra-lvgl/08-kombi.png", "Приборная панель · включение, фоновый режим и выбор датчиков"],
-      ["supra-lvgl/kombi-qemu.svg", "Supra+ на полном экране приборной панели Toyota Supra · эмулятор"],
+      ["supra-lvgl/kombi-qemu.svg?v=2", "Supra+ на полном экране приборной панели Toyota Supra · кадр эмулятора с восстановленными шкалами"],
       ["supra-lvgl/13-service.png", "Сервис · диагностика подключения и логи на USB"],
       ["supra-lvgl/14-diagnostics.png", "Диагностика подключения · состояние источников телеметрии"],
       ["supra-lvgl/15-diagnostics-end.png", "Диагностика подключения · продолжение списка"]
@@ -82,7 +82,7 @@ const catalog = [
     "category": "kombi",
     "summary": "Две шкалы на приборной панели Supra. Для каждой можно выбрать датчик в настройках мультимедиа.",
     "shots": [
-      ["supra-lvgl/kombi-qemu.svg", "Две шкалы Supra+ на полном экране приборной панели · эмулятор"],
+      ["supra-lvgl/kombi-qemu.svg?v=2", "Две шкалы Supra+ на полном экране приборной панели · кадр эмулятора с восстановленными шкалами"],
       ["supra-lvgl/08-kombi.png", "Живые показания и фоновый режим включаются в Options"],
       ["supra-lvgl/09-upper-gauge.png", "Выбор верхнего датчика"],
       ["supra-lvgl/10-upper-gauge-end.png", "Верхний датчик · продолжение списка"],

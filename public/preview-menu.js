@@ -55,7 +55,7 @@
     control.type = 'button';
     control.tabIndex = -1;
     control.className = `preview-menu-target ${className}`;
-    control.style.top = `${(y - 27) / 4.8}%`;
+    if (!className) control.style.top = `${(y - 27) / 4.8}%`;
     control.title = label;
     control.addEventListener('pointerdown', (event) => event.preventDefault());
     control.addEventListener('click', action);
@@ -208,7 +208,6 @@
 
   function message(text) {
     status.textContent = text;
-    status.hidden = !text;
   }
 
   function render() {
@@ -217,8 +216,9 @@
     title.textContent = label;
     image.src = `assets/supra-lvgl/${endOfList ? last : first}.png`;
     image.alt = `Экран Supra+ «${label}»${endOfList ? ', продолжение списка' : ''}`;
-    backButton.textContent = parent ? 'Назад' : 'Закрыть';
+    backButton.disabled = !parent;
     actions.replaceChildren();
+    actions.scrollTop = 0;
     touches.replaceChildren();
     hotspot(parent ? 'Назад' : 'Закрыть настройки', back, 240, 'preview-menu-dial');
     entries[page]();
@@ -252,6 +252,7 @@
   toggle.hidden = false;
   toggle.addEventListener('click', () => { if (page) close(); else open(); });
   backButton.addEventListener('click', back);
+  find('preview-menu-close').addEventListener('click', close);
   screen.addEventListener('wheel', (event) => {
     if (!page || !pages[page][3] || !event.deltaY) return;
     event.preventDefault();
