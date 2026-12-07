@@ -169,7 +169,7 @@ h2 { font-size: clamp(2.32rem, 4.7vw, 4.15rem); font-weight: 800; }
 .carousel-arrows .icon-button { pointer-events: auto; border: 0; background: transparent; }
 .carousel-arrows .icon-button:hover { background: transparent; color: #ff9b82; }
 .carousel-arrows svg { width: 26px; height: 26px; stroke-width: 2.3; filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 3px #000); }
-.carousel-indicators { display: flex; flex-wrap: nowrap; justify-content: center; overflow-x: auto; padding-inline: 4px; }
+.carousel-indicators { display: flex; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; padding-inline: 4px; }
 .carousel-indicators button { display: grid; place-items: center; flex: 0 1 44px; min-width: 24px; height: 44px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--light); }
 .carousel-indicators button::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
 .carousel-indicators button:hover { background: #2b2b30; }

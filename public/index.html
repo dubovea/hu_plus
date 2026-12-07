@@ -8,14 +8,14 @@
     <title>HU+ store — плагины для Toyota Supra и BMW M</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261204-telemetry1">
-    <script defer src="catalog.js?v=20261207-kombi2"></script>
-    <script defer src="app.js?v=20261130-live1"></script>
+    <link rel="stylesheet" href="style.css?v=20261207-supra1">
+    <script defer src="catalog.js?v=20261207-supra1"></script>
+    <script defer src="app.js?v=20261207-supra1"></script>
     <script defer src="assets/preview/palette.js?v=20261130-live1"></script>
     <script defer src="assets/preview/runtime/geometry.js?v=20261130-live1"></script>
     <script defer src="demo-model.js?v=20261130-live1"></script>
     <script defer src="demo-renderer.js?v=20261130-live1"></script>
-    <script defer src="showcase.js?v=20261130-contact1"></script>
+    <script defer src="showcase.js?v=20261207-supra1"></script>
     <script defer src="changelog-data.js?v=1.0.0-r3"></script>
     <script defer src="changelog.js?v=1.0.0"></script>
   </head>
@@ -115,13 +115,13 @@
 
         <section class="shell in-action" id="in-action" aria-labelledby="action-title">
           <figure class="action-figure" data-reveal>
-            <img src="assets/supra-plus-kombi.png" width="2048" height="768" loading="lazy" alt="Предпросмотр Supra+ на приборной панели Toyota Supra A90">
-            <figcaption>Предпросмотр приборной панели · демонстрационные показания</figcaption>
+            <img src="assets/supra-lvgl/kombi-preview.png" width="1280" height="480" loading="lazy" alt="Две настраиваемые шкалы Supra+ на стенде приборной панели">
+            <figcaption>Supra+ на приборной панели · демонстрационные показания</figcaption>
           </figure>
           <div class="action-copy" data-reveal>
             <p class="eyebrow">ПОСМОТРИТЕ ПЕРЕД УСТАНОВКОЙ</p>
             <h2 id="action-title">Две сцены.<br>Один Supra+.</h2>
-            <p>В полной записи из эмулятора показаны переключение сцен, прогрев, пики за 30 секунд и настройки OPTION. Можно заранее посмотреть, как устроено приложение.</p>
+            <p>В записи из эмулятора показаны обе сцены, прогрев, пики за 30 секунд, настройки и выбор датчиков для приборной панели.</p>
             <div class="action-links"><button class="button button-outline" type="button" data-play-demo>Короткое демо · 18 с</button><a class="button button-primary" href="#plugin-supradash" data-full-video>Смотреть полное видео</a><a class="text-link" href="#installation">Как проходит установка ↗</a></div>
           </div>
         </section>
@@ -213,8 +213,8 @@
     <dialog class="demo-dialog plugin-dialog" id="demo-dialog" aria-labelledby="demo-title">
       <div class="dialog-header"><h2 id="demo-title">Supra+ в работе</h2><button class="icon-button" type="button" id="demo-close" aria-label="Закрыть демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="dialog-content">
-        <video id="quick-demo" controls playsinline webkit-playsinline preload="none" poster="assets/supra-plus-demo-poster.webp" width="1920" height="1080" aria-describedby="demo-description"></video>
-        <p class="demo-description" id="demo-description">18 секунд из записи эмулятора. Прогрев → Shift Light → вторая сцена. Демонстрационные показания; цвета в ролике показаны как пример.</p>
+        <video id="quick-demo" controls playsinline webkit-playsinline preload="none" poster="assets/supra-lvgl/poster.webp" width="1920" height="1080" aria-describedby="demo-description"></video>
+        <p class="demo-description" id="demo-description">18 секунд из записи эмулятора. Прогрев, Shift Light, вторая сцена и вывод на приборной панели. Показания демонстрационные.</p>
         <p id="demo-play-error" role="status" hidden>Нажмите кнопку воспроизведения в плеере, чтобы запустить ролик.</p>
         <a class="text-link" href="#plugin-supradash" id="demo-more">Подробнее и полное видео ↗</a>
       </div>

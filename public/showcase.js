@@ -193,7 +193,7 @@
     $('#video-player').pause();
     demo.showModal();
     $('#demo-play-error').hidden = true;
-    if (!quick.getAttribute('src')) quick.src = 'assets/supra-plus-quick-demo.mp4';
+    if (!quick.getAttribute('src')) quick.src = 'assets/supra-lvgl/quick.mp4';
     quick.currentTime = 0;
     quick.play().catch(() => { $('#demo-play-error').hidden = false; });
   });

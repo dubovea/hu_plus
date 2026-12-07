@@ -158,6 +158,17 @@ function makeCarousel(plugin, { detail = false, priority = false } = {}) {
       slides[position].setAttribute('aria-hidden', String(position !== index));
       dots[position]?.setAttribute('aria-current', position === index ? 'true' : 'false');
     }
+    const activeDot = dots[index];
+    if (activeDot) {
+      const indicators = activeDot.parentElement;
+      const dotBounds = activeDot.getBoundingClientRect();
+      const indicatorsBounds = indicators.getBoundingClientRect();
+      if (dotBounds.left < indicatorsBounds.left || dotBounds.right > indicatorsBounds.right) {
+        indicators.scrollLeft += dotBounds.left < indicatorsBounds.left
+          ? dotBounds.left - indicatorsBounds.left
+          : dotBounds.right - indicatorsBounds.right;
+      }
+    }
     const [, caption] = shots[index];
     status.textContent = multiple ? `${caption} · ${index + 1} из ${shots.length}` : caption;
     if (!detail) cardShots.set(plugin.id, index);
