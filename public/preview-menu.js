@@ -9,6 +9,7 @@
   const title = find('preview-menu-title');
   const status = find('preview-menu-status');
   const backButton = find('preview-menu-back');
+  const simulationControls = find('preview-simulation-controls');
   const sensorNames = ['Температура ОЖ', 'Температура масла', 'Давление масла', 'Температура КПП',
     'Температура впуска', 'Температура выхлопа', 'Т/В смесь', 'Давление топлива'];
   const pages = {
@@ -230,6 +231,7 @@
     if (key === 'paint' || key === 'scales') colorDraft = find(key === 'paint' ? 'paint-choice' : 'scale-choice').value;
     render();
     find('preview').setAttribute('data-menu-open', '');
+    simulationControls.inert = true;
     screen.hidden = panel.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
     title.focus({ preventScroll: true });
@@ -239,6 +241,7 @@
     page = undefined;
     screen.hidden = panel.hidden = true;
     find('preview').removeAttribute('data-menu-open');
+    simulationControls.inert = false;
     toggle.setAttribute('aria-expanded', 'false');
     toggle.focus({ preventScroll: true });
   }
