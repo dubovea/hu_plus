@@ -8,14 +8,15 @@
     <title>HU+ store — плагины для Toyota Supra и BMW M</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261207-supra1">
-    <script defer src="catalog.js?v=20261207-supra1"></script>
+    <link rel="stylesheet" href="style.css?v=20261207-menu1">
+    <script defer src="catalog.js?v=20261207-menu1"></script>
     <script defer src="app.js?v=20261207-supra1"></script>
     <script defer src="assets/preview/palette.js?v=20261130-live1"></script>
     <script defer src="assets/preview/runtime/geometry.js?v=20261130-live1"></script>
     <script defer src="demo-model.js?v=20261130-live1"></script>
     <script defer src="demo-renderer.js?v=20261130-live1"></script>
     <script defer src="showcase.js?v=20261207-supra1"></script>
+    <script defer src="preview-menu.js?v=20261207-menu1"></script>
     <script defer src="changelog-data.js?v=1.0.0-r3"></script>
     <script defer src="changelog.js?v=1.0.0"></script>
   </head>
@@ -49,6 +50,7 @@
             <div class="preview-scenes" role="group" aria-label="Сцена превью">
               <button type="button" data-scene="main" aria-pressed="true">01 · Приборы</button>
               <button type="button" data-scene="second" aria-pressed="false">02 · Телеметрия</button>
+              <button type="button" id="preview-menu-toggle" aria-controls="preview-menu-panel" aria-expanded="false" hidden>Menu</button>
             </div>
             <div class="head-unit-frame">
               <div class="interactive-screen" id="interactive-screen" aria-busy="false">
@@ -57,8 +59,20 @@
                 <canvas id="preview-canvas" width="1280" height="480" role="img" aria-describedby="demo-readouts" aria-label="Живое демо Supra+ с синтетическими показаниями" hidden></canvas>
                 <div id="preview-regions" aria-hidden="true"></div>
                 <div id="preview-hotspots"></div>
+                <div id="preview-menu-screen" hidden>
+                  <img id="preview-menu-image" width="1280" height="480" alt="">
+                  <div id="preview-menu-targets" aria-hidden="true"></div>
+                </div>
               </div>
             </div>
+            <section id="preview-menu-panel" aria-labelledby="preview-menu-title" hidden>
+              <div class="preview-menu-header">
+                <button class="preview-menu-button" id="preview-menu-back" type="button">Назад</button>
+                <h3 id="preview-menu-title" tabindex="-1"></h3>
+              </div>
+              <div id="preview-menu-actions"></div>
+              <p id="preview-menu-status" role="status" hidden></p>
+            </section>
             <div class="demo-transport" role="group" aria-label="Управление демоданными">
               <span id="demo-phase">Демо · прогрев ускорен</span>
               <button class="icon-button" type="button" id="demo-toggle" aria-pressed="false" aria-label="Приостановить демо" title="Приостановить демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -115,8 +129,7 @@
 
         <section class="shell in-action" id="in-action" aria-labelledby="action-title">
           <figure class="action-figure" data-reveal>
-            <img src="assets/supra-lvgl/kombi-preview.png" width="1280" height="480" loading="lazy" alt="Две настраиваемые шкалы Supra+ на стенде приборной панели">
-            <figcaption>Supra+ на приборной панели · демонстрационные показания</figcaption>
+            <img src="assets/supra-lvgl/kombi-qemu.svg" width="1280" height="480" loading="lazy" alt="Полный экран приборной панели Supra с двумя шкалами Supra+">
           </figure>
           <div class="action-copy" data-reveal>
             <p class="eyebrow">ПОСМОТРИТЕ ПЕРЕД УСТАНОВКОЙ</p>
@@ -213,8 +226,7 @@
     <dialog class="demo-dialog plugin-dialog" id="demo-dialog" aria-labelledby="demo-title">
       <div class="dialog-header"><h2 id="demo-title">Supra+ в работе</h2><button class="icon-button" type="button" id="demo-close" aria-label="Закрыть демо"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
       <div class="dialog-content">
-        <video id="quick-demo" controls playsinline webkit-playsinline preload="none" poster="assets/supra-lvgl/poster.webp" width="1920" height="1080" aria-describedby="demo-description"></video>
-        <p class="demo-description" id="demo-description">18 секунд из записи эмулятора. Прогрев, Shift Light, вторая сцена и вывод на приборной панели. Показания демонстрационные.</p>
+        <video id="quick-demo" controls playsinline webkit-playsinline preload="none" poster="assets/supra-lvgl/poster.webp" width="1920" height="1080"></video>
         <p id="demo-play-error" role="status" hidden>Нажмите кнопку воспроизведения в плеере, чтобы запустить ролик.</p>
         <a class="text-link" href="#plugin-supradash" id="demo-more">Подробнее и полное видео ↗</a>
       </div>
