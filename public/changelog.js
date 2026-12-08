@@ -3,7 +3,9 @@
   const checkbox = document.querySelector('#changelog-dismiss');
   const history = document.querySelector('#changelog-history');
   const storageKey = 'id6-store.changelog.dismissedVersion';
-  const latestVersion = changelogReleases[0]?.version;
+  const releaseLabel = ({ product, version }) => product ? `${product} ${version}` : version;
+  const latestRelease = changelogReleases[0];
+  const latestVersion = latestRelease && releaseLabel(latestRelease);
   if (!latestVersion) return;
   let dismissedVersion = '';
   let previousFocus = null;
@@ -20,7 +22,7 @@
     const article = node('article', '', 'changelog-release');
     article.dataset.version = release.version;
     const heading = node('div', '', 'changelog-release-heading');
-    const title = node('h3', `Версия ${release.version}`);
+    const title = node('h3', release.product ? releaseLabel(release) : `Версия ${release.version}`);
     const date = node('time', release.dateLabel);
     date.dateTime = release.date;
     heading.append(title, date);
@@ -38,7 +40,7 @@
     }
     history.append(article);
   }
-  history.append(node('p', 'Версия выпуска на сайте. Технические версии плагинов могут отличаться.', 'changelog-version-note'));
+  history.append(node('p', 'Номера выпусков в истории могут отличаться от технических версий пакетов.', 'changelog-version-note'));
 
   function open(trigger) {
     if (dialog.open || document.querySelector('dialog[open]')) return;
