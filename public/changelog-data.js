@@ -1,4 +1,4 @@
-// New entries go first. Plugin entries use the public version name.
+// New entries go first. Each plugin has its own version sequence.
 const changelogReleases = [
   {
     product: 'Supra+',
@@ -24,7 +24,8 @@ const changelogReleases = [
     ],
   },
   {
-    version: '1.0.0',
+    product: 'Supra+',
+    version: 'v1',
     date: '2026-11-30',
     dateLabel: '30 ноября 2026',
     title: 'Первый выпуск',
