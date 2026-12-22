@@ -1,0 +1,59 @@
+name: Publish headunit-plus.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: headunit-plus-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'dubovea/hu_plus' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUCKET: headunit-plus.com
+      YC_PUBLISHER: aje6np51a37dt5lfa2hl
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Stage current storefront
+        run: python3 .github/stage_store.py
+
+      - name: Upload assets before switching the page
+        uses: yc-actions/yc-obj-storage-upload@47e8131e61b8c84857806333bfd8c954506a73f9 # v5.0.0
+        with:
+          yc-sa-id: ${{ env.YC_PUBLISHER }}
+          bucket: ${{ env.BUCKET }}
+          root: ./site
+          include: 'assets/**/*'
+          skip-unchanged: ${{ github.event_name == 'push' && github.run_number > 1 }}
+          fail-on-error: true
+          cache-control: |
+            *: public, max-age=86400
+
+      - name: Publish index.html
+        uses: yc-actions/yc-obj-storage-upload@47e8131e61b8c84857806333bfd8c954506a73f9 # v5.0.0
+        with:
+          yc-sa-id: ${{ env.YC_PUBLISHER }}
+          bucket: ${{ env.BUCKET }}
+          root: ./site
+          include: index.html
+          fail-on-error: true
+          cache-control: |
+            *: no-cache
+
+      - name: Verify published HTML
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            "https://website.yandexcloud.net/$BUCKET/" -o published.html
+          cmp site/index.html published.html
